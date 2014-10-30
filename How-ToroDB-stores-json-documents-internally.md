@@ -19,6 +19,122 @@ To reconstruct the document, apart from the subdocuments, a "structure" piece of
 
 Structures are repeated across collections of documents. It is quite common that many documents share the exact same structure (including the same subdocument type for all their subdocuments) which means that, in effect, those documents are equal except for the values (the scalar values). Since they share the structure, ToroDB avoids storing it more than once and instead stores a relation (table) which associates the unique identifier of a document (an internal ToroDB's identifier) to the structure of that document.
 
+## Example
 
+Consider the following document:
 
+```
+{
+    "name": "ToroDB",
+    "data": {
+        "a": 42, "b": "hello world!"
+    },
+    "nested": {
+        "j": 42,
+        "deeper": {
+            "a": 21, "b": "hello"
+        }
+    }
+}
+```
 
+This document will be split into the following subdocuments:
+
+`{ "name": "ToroDB", "data": {}, "nested": {} }`
+
+`{ "a": 42, "b": "hello world!"}`
+
+`{ "j": 42, "deeper": {}}`
+
+`{ "a": 21, "b": "hello"}`
+
+Each subdocument has a type, such as (string, object, object) for the first subdocument, or (number, string) for the second and last one. In ToroDB, each subdocument maps to a table with columns of the same name as the keys in the subdocument and types of these columns:
+
+```
+demo.t_1
+┌────────┬───────────────────┬───────────┐
+│ Column │       Type        │ Modifiers │
+├────────┼───────────────────┼───────────┤
+│ did    │ integer           │           │
+│ index  │ integer           │           │
+│ a      │ double precision  │           │
+│ b      │ character varying │           │
+└────────┴───────────────────┴───────────┘
+```
+
+```
+demo.t_3
+┌────────┬──────────────────┬───────────┐
+│ Column │       Type       │ Modifiers │
+├────────┼──────────────────┼───────────┤
+│ did    │ integer          │           │
+│ index  │ integer          │           │
+│ j      │ double precision │           │
+└────────┴──────────────────┴───────────┘
+```
+
+```
+demo.t_3
+┌────────┬───────────────────┬───────────┐
+│ Column │       Type        │ Modifiers │
+├────────┼───────────────────┼───────────┤
+│ did    │ integer           │           │
+│ index  │ integer           │           │
+│ _id    │ twelve_bytes      │           │
+│ name   │ character varying │           │
+└────────┴───────────────────┴───────────┘
+```
+
+Based on the above description, the first subdocument will be stored on table demo.t_3 (the extra "_id" key is inserted by Mongo's client), the second and fourth on table demo.t_1 and the third on table demo.t_2:
+
+```
+select * from demo.t_3
+┌─────┬───────┬────────────────────────────┬────────┐
+│ did │ index │            _id             │  name  │
+├─────┼───────┼────────────────────────────┼────────┤
+│   0 │     ¤ │ \x5451a07de7032d23a908576d │ ToroDB │
+└─────┴───────┴────────────────────────────┴────────┘
+```
+
+```
+select * from demo.t_1
+┌─────┬───────┬────┬──────────────┐
+│ did │ index │ a  │      b       │
+├─────┼───────┼────┼──────────────┤
+│   0 │     ¤ │ 42 │ hello world! │
+│   0 │     1 │ 21 │ hello        │
+└─────┴───────┴────┴──────────────┘
+```
+
+```
+select * from demo.t_2
+┌─────┬───────┬────┐
+│ did │ index │ j  │
+├─────┼───────┼────┤
+│   0 │     ¤ │ 42 │
+└─────┴───────┴────┘
+```
+
+To reconstruct the original document, the structure is needed, and it is basically the document structure and a "pointer" at each level to the table there the data is stored:
+
+```
+ select * from demo.structures
+┌─────┬────────────────────────────────────────────────────────────────────────────┐
+│ sid │                                 _structure                                 │
+├─────┼────────────────────────────────────────────────────────────────────────────┤
+│   0 │ {"t": 2, "data": {"t": 1}, "nested": {"t": 3, "deeper": {"i": 1, "t": 1}}} │
+└─────┴────────────────────────────────────────────────────────────────────────────┘
+```
+
+It's easy to spot here which subdocument is stored in which table, and the nested levels of hierarchy in the document.
+
+Finally, there is a root table that maps the structure (by the unique sid, or structure id) to the document (by the unique did or document id, which is used thoroughly across all the data tables, so that the data tables -subdocuments- always point to their root):
+
+```
+select * from demo.root;
+┌─────┬─────┐
+│ did │ sid │
+├─────┼─────┤
+│   0 │   0 │
+└─────┴─────┘
+```
