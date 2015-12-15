@@ -29,7 +29,7 @@ Create user torodb (this is default user name, see ToroDB configuration to use a
 Create the database torod (this is default database name, see ToroDB configuration to use a different name):
 
 ```sh
-=# CREATE DATABASE torod OWNER ADMIN torodb;
+=# CREATE DATABASE torod OWNER torodb;
 ```
 
 ## Running ToroDB
