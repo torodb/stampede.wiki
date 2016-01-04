@@ -3,14 +3,34 @@ __Table of Contents__
 To update the TOC,
 open a debugging console on the FAQ.md page on GitHub
 and execute:
-  console.log($('article>h3').map(function(i){
+  console.log($('#wiki-body>div>h3').map(function(i){
     var txt = $(this).text();
     var href= $(this).find('a').attr('href');
-    return "- [" + txt + "](" + href + ")";
+    return "- [" + txt.trim() + "](" + href + ")";
   }).get().join('\n'));
 
 Paste the results below, replacing existing contents.
 -->
+- [Why that name?](#why-that-name)
+- [How do I use ToroDB? What drivers, GUIs, client programs do I need to use?](#how-do-i-use-torodb-what-drivers-guis-client-programs-do-i-need-to-use)
+- [What are the main advantages of ToroDB over MongoDB?](#what-are-the-main-advantages-of-torodb-over-mongodb)
+- [I already have MongoDB, what does ToroDB offer to me?](#i-already-have-mongodb-what-does-torodb-offer-to-me)
+- [I already have a RDBMS, what does ToroDB offer to me?](#i-already-have-a-rdbms-what-does-torodb-offer-to-me)
+- [If ToroDB uses PostgreSQL, why not just base it on jsonb?](#if-torodb-uses-postgresql-why-not-just-base-it-on-jsonb)
+- [Do I need to design a table schema to use ToroDB?](#do-i-need-to-design-a-table-schema-to-use-torodb)
+- [If tables are created automatically, are there any use cases where large number of tables will be created? Will that impact performance?](#if-tables-are-created-automatically-are-there-any-use-cases-where-large-number-of-tables-will-be-created-will-that-impact-performance)
+- [What about ToroDB's performance?](#what-about-torodbs-performance)
+- [What databases does ToroDB support as backends? Are there any plans to support other backends?](#what-databases-does-torodb-support-as-backends-are-there-any-plans-to-support-other-backends)
+- [What MongoDB features are currently not supported in ToroDB?](#what-mongodb-features-are-currently-not-supported-in-torodb)
+- [What ToroDB features are not implemented in MongoDB?](#what-torodb-features-are-not-implemented-in-mongodb)
+- [How does ToroDB map databases, collections and data to the relational database?](#how-does-torodb-map-databases-collections-and-data-to-the-relational-database)
+- [How do I optimally configure PostgreSQL for ToroDB?](#how-do-i-optimally-configure-postgresql-for-torodb)
+- [How should I architect a system with ToroDB? Should ToroDB and the database be co-located or not?](#how-should-i-architect-a-system-with-torodb-should-torodb-and-the-database-be-co-located-or-not)
+- [What are the advantages of using ToroDB as a BI Connector?](#what-are-the-advantages-of-using-torodb-as-a-bi-connector)
+- [What is ToroDB's license?](#what-is-torodbs-license)
+- [What is MongoWP and how is it related to ToroDB?](#what-is-mongowp-and-how-is-it-related-to-torodb)
+- [What other open source components does ToroDB use?](#what-other-open-source-components-does-torodb-use)
+- [How can I contribute to ToroDB?](#how-can-i-contribute-to-torodb)
 
 ### Why that name? 
 
