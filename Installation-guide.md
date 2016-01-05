@@ -221,6 +221,8 @@ Below there are the parameters that can be specified to define how ToroDB partic
 
 Actually ToroDB can be connected to a unique mongo Replica Set as an hidden slave (`HIDDEN_SLAVE`). This mean that the ToroDB instance will not participate in voting and can not be elected as master.
 
+Please refer to [this guide](Setting-up-ToroDB-as-hidden-slave-of-a-Mongo-Replica-Set.md) to setup ToroDB as a hidden slave of a Mongo Replica Set.
+
 ### Backend configuration `/backend`
 
 It is possible to chose between one of the provided backends. Actually ToroDB provide PostgreSQL as the default backend. Shortly the Greenplum backend will be available as an alternative.
