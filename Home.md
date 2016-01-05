@@ -2,6 +2,6 @@
 
 Topics:
 
+* [Getting started](Getting-started.md)
 * [How ToroDB stores json documents internally](How-ToroDB-stores-json-documents-internally.md)
-* [ToroDB Installation Guide](ToroDB-Installation-Guide.md)
 * [Frequently Asked Questions](FAQ.md)
