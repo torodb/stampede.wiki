@@ -1,4 +1,4 @@
-# ToroDB Installation Guide
+# ToroDB Installation guide
 
 This guide provides information and instructions for installing and running ToroDB with multiple configurations. This guide assumes knowledge of Linux/Unix system administration, database management systems, database administration, and structured query language (SQL).
 
