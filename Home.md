@@ -3,4 +3,4 @@
 Topics:
 
 * [How ToroDB stores json documents internally](How-ToroDB-stores-json-documents-internally.md)
-* [ToroDB Installation Guide](ToroDB-Installation-Guide.md)
+* [How to contribute](How-to-contribute.md)
