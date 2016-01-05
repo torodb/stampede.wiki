@@ -2,5 +2,5 @@
 
 Topics:
 
-* [How ToroDB stores json documents internally](How-ToroDB-stores-json-documents-internally)
-* [ToroDB Installation Guide](ToroDB-Installation-Guide)
+* [How ToroDB stores json documents internally](How-ToroDB-stores-json-documents-internally.md)
+* [ToroDB Installation Guide](ToroDB-Installation-Guide.md)
