@@ -10,28 +10,23 @@ ToroDB is a Java application and requires Java Virtual Machine 7 or 8 to run (we
 java -version
 ```
 
-In default configuration ToroDB works with PostgreSQL version 9.4 or above and accept connection from mongo clients version 3.0.x.
+### Protocols
 
-To check installed PostgreSQL server version locate the postmaster executable with:
+As of now ToroDB only support MongoDB protocol.
 
-```sh
-find / -name 'postmaster'
-```
+#### MongoDB
 
-and run:
+At the moment ToroDB only support MongoDB protocol for MongoDB version 3.0. To install correct version of MongoDB please refer to [this guide](Install-MongoDB.md).
 
-```sh
-postmaster --version
-```
+### Backends
 
-To check installed mongo client version run:
+ToroDB uses by default PostgreSQL as a backend. We are planning to add more backends and, hopefully, Greenplum will be shortly the secondary option.
 
+#### PostgreSQL
 
-```sh
-mongo --version
-```
+ToroDB works with PostgreSQL version 9.4 or above. Please refer to [this guide](Install-PostgreSQL.md) for instruction on how to install correct version of PostgreSQL.
 
-## Install the ToroDB binaries on the host
+## Install ToroDB binaries on the host
 
 1. Download or copy the distribution file to the machine that will host ToroDB.
 
@@ -45,99 +40,14 @@ wget "https://github.com/torodb/torodb/releases/download/v0.40-alpha1/torodb.tar
 tar xjvf torodb.tar.bz2
 ```
 
-In this guide we refer to the path where files are extracted with the environment variable $TOROHOME.
+In this guide we refer to the path where files are extracted with the environment variable `$TOROHOME`.
 
-## About the ToroDB installation
+## About ToroDB installation
 
-This is the structure that will be created under folder $TOROHOME:
+This is the structure that will be created under folder `$TOROHOME`:
 
-* bin — This directory contains the ToroDB scripts to run the server.
-* repo — This directory contains the ToroDB Java libraries.
-
-## Install PostgreSQL
-
-To run ToroDB it is necessary to install PostgreSQL version 9.4 or above.
-
-### Install PostgreSQL on Debian or Ubuntu
-
-To install the official PostgreSQL repository:
-
-```sh
-sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ '$(lsb_release -c -s)'-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
-wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
-sudo apt-get update 
-```
-
-To install PostgreSQL 9.4:
-
-```sh
-sudo apt-get install postgresql-9.4
-```
-
-After installing to run psql commands you must switch to postgres user:
-
-```sh
-sudo -u postgres -s
-```
-
-### Install PostgreSQL on RedHat, CentOS or Fedora
-
-To install the official PostgreSQL repository (as root):
-
-```sh
-yum install http://yum.postgresql.org/9.4/redhat/rhel-6-x86_64/pgdg-redhat94-9.4-1.noarch.rpm
-```
-
-To install PostgreSQL 9.4 (as root):
-
-```
-yum install postgresql94-server postgresql94-contrib
-service postgresql-9.4 initdb
-chkconfig postgresql-9.4 on 
-```
-
-or, on Fedora 19 and other later derived distributions (as root):
-
-```sh
-yum install postgresql94-server postgresql94-contrib
-/usr/pgsql-9.4/bin/postgresql94-setup initdb
-systemctl enable postgresql-9.4.service
-systemctl start postgresql-9.4.service 
-```
-
-### Installing MongoDB client
-
-At the moment ToroDB only support MongoDB client version 3.0.x. If you have installed mongo client version 3.0.x you can skip this section. You can check it running following command:
-
-```sh
-mongo --version
-```
-
-### Installing MongoDB client on Debian or Ubuntu
-
-To install MongoDB client on Debian or Ubuntu:
-
-```sh
-sudo sh -c 'echo "deb http://repo.mongodb.org/apt/ubuntu '$(lsb_release -c -s)'/mongodb-org/3.0 multiverse" > /etc/apt/sources.list.d/mongodb.list'
-sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com --recv 7F0CEB10
-sudo apt-get update 
-sudo apt-get install mongodb-org-shell 
-```
-
-### Installing MongoDB client on RedHat, CentOS or Fedora
-
-To install MongoDB client on RedHat, CentOS or Fedora (as root):
-
-```sh
-cat > /etc/yum.repos.d/mongodb-org-3.0.repo <EOF
-[mongodb-org-3.0]
-name=MongoDB Repository
-baseurl=https://repo.mongodb.org/yum/redhat/$releasever/mongodb-org/3.0/x86_64/
-gpgcheck=0
-enabled=1
-EOF
-yum install -y mongodb-org-shell
-```
+* `bin` — This directory contains the ToroDB scripts to run the server.
+* `repo` — This directory contains the ToroDB Java libraries.
 
 ## ToroDB Configuration
 
@@ -221,7 +131,7 @@ Below there are the parameters that can be specified to define how ToroDB partic
 
 Actually ToroDB can be connected to a unique mongo Replica Set as an hidden slave (`HIDDEN_SLAVE`). This mean that the ToroDB instance will not participate in voting and can not be elected as master.
 
-Please refer to [this guide](Setting-up-ToroDB-as-hidden-slave-of-a-Mongo-Replica-Set.md) to setup ToroDB as a hidden slave of a Mongo Replica Set.
+Please refer to [this guide](Setting-up-ToroDB-as-hidden-slave-of-a-MongoDB-Replica-Set.md) to setup ToroDB as a hidden slave of a Mongo Replica Set.
 
 ### Backend configuration `/backend`
 
