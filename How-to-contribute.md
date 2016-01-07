@@ -151,7 +151,7 @@ This module is responsible to manage task executions.
 
 #### mongodb-layer
 
-This module is responsible of translate all MongoDB operations into basic operations for ToroDB using all other modules. This module depends on the [mongowp](https://github.com/8kdata/mongowp) project.
+This module is responsible of translate all MongoDB operations into basic operations for ToroDB using all other modules. This module depends on the [mongowp][4] project.
 
 #### backends
 
@@ -175,17 +175,18 @@ Modules under maven group id `com.torodb.torod.backends.drivers` are responsible
 
 ## Contribute to ToroDB with your feedback
 
-We try our best to test ToroDB and produce stable and quality software. But in contrast to our efforts some bugs could be unknown to us. For example Mongo have plenty of [3rd party management tools][4] that could not work properly with ToroDB. For this reason your feedback is really appreciated.
+We try our best to test ToroDB and produce stable and quality software. But in contrast to our efforts some bugs could be unknown to us. For example Mongo have plenty of [3rd party management tools][5] that could not work properly with ToroDB. For this reason your feedback is really appreciated.
 
 If you find any bug or incompatibility:
 
-* Check that the bug or incompatibility is really unknown [searching through issues on github][5].
+* Check that the bug or incompatibility is really unknown [searching through issues on github][6].
 
 * If you think the bug or issue is unknown to us, please [fill a bug on github][6].
 
 [1]: https://help.github.com/articles/using-pull-requests/
 [2]: https://groups.google.com/forum/#!forum/torodb-dev
 [3]: https://travis-ci.org/
-[4]: https://docs.mongodb.org/ecosystem/tools/administration-interfaces/
-[5]: https://github.com/torodb/torodb/issues?utf8=%E2%9C%93&q=is%3Aissue+is%3Aopen+
+[4]: https://github.com/8kdata/mongowp
+[5]: https://docs.mongodb.org/ecosystem/tools/administration-interfaces/
+[6]: https://github.com/torodb/torodb/issues?utf8=%E2%9C%93&q=is%3Aissue+is%3Aopen+
 [6]: https://github.com/torodb/torodb/issues/new
