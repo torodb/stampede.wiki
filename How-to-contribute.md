@@ -115,7 +115,63 @@ This will build deliverables files in folder `torodb/target/dist/` under the pro
 
 ### ToroDB architecture
 
-TODO
+Due to the benefits that a modular architecture provide to a project, ToroDB is organized in modules. Each module is responsible of a specific area of ToroDB. In below sections we will see what are the functions that each module is responsible of and the dependencies between each other.
+
+A good reading for a better understanding on how ToroDB translate documents for relational databases see [this page](How-ToroDB-stores-json-documents-internally).
+
+#### Modules
+
+#### kvdocument-core
+
+This module define a format for internal ToroDB documents. A document has a DAG (direct acyclic graph) structure where each node can be a sub-document, an array or one of the defined types.
+
+#### mongo-converter
+
+This module is used to convert from MongoDB format to the internal document format.
+
+##### torod-code
+
+The torod-core module define the API and models for others ToroDB modules and abstract classes used by implementations.
+
+##### connection
+
+This module implements the API for connections, sessions, cursors and transactions. It maintain a cache of cursor that permit to reuse them between client connections.
+
+#### d2r
+
+This module is responsible to translate client operations that use document to a format more suitable for relational database operations.
+
+#### db-meta-inf
+
+This module is responsible to manage document meta type info that describe how documents are stored in the backend. This module maintain a cache of document type that is used to check if the information is already present in the backend and can be used to filter a query or part of it.
+
+#### db-executors
+
+This module is responsible to manage task executions.
+
+#### mongodb-layer
+
+This module is responsible of translate all MongoDB operations into basic operations for ToroDB using all other modules. This module depends on the [mongowp](https://github.com/8kdata/mongowp) project.
+
+#### backends
+
+Modules under maven group id `com.torodb.torod.backends` are responsible for final transformation of operation to and from the backends.
+
+##### common
+
+This module define a common abstract implementation of ToroDB's backend API and common interfaces and abstract classes used by each backend implementation.
+
+##### postgresql
+
+This module provide the implementation of ToroDB's backend API for PostgreSQL.
+
+##### backends drivers
+
+Modules under maven group id `com.torodb.torod.backends.drivers` are responsible to provide backend driver for a specific implementation of ToroDB's backend API.
+
+#### Dependencies
+
+![ToroDB modules dependencies](dependencies.png)
 
 ## Contribute to ToroDB with your feedback
 
