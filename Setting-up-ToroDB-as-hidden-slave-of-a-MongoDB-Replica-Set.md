@@ -56,6 +56,6 @@ backend:
     port: 5432
     database: "torod"
     user: "torodb"
-    toropassFile: "/home/matteom/.toropass"
+    toropassFile: "/home/ubuntu/.toropass"
     applicationName: "toro"
 ```

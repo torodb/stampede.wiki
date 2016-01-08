@@ -129,7 +129,7 @@ This module define a format for internal ToroDB documents. A document has a DAG 
 
 This module is used to convert from MongoDB format to the internal document format.
 
-##### torod-code
+##### torod-core
 
 The torod-core module define the API and models for others ToroDB modules and abstract classes used by implementations.
 
