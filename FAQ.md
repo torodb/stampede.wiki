@@ -156,7 +156,7 @@ Here are some recommendations though:
 
 - Be aware of the memory allocated for PostgreSQL and the JVM if they are both co-located. If this is the case, you may probably want to allocate _shared_buffers_ as you usually do, but reduce _effective_cache_size_ by at least the maximum amount of heap allocated by the JVM (-Xmx). 
 
-- Consider setting _synchronous_commit_ to off if you can tolerate some potential data loss. This will not corrupt your data in any way, and may improve performance. It is similar to MongoDB's behavior, where you may get writes acknowledged that may be lost if the server crashes during a small time window after the write happened. Please review _wal_writer_delay_ if setting _synchronous_commit_ to off to control the risk of potential data loss. 
+- Consider setting [_synchronous_commit_][6] to off if you can tolerate some potential data loss. This will not corrupt your data in any way, and may improve performance. It is similar to MongoDB's behavior, where you may get writes acknowledged that may be lost if the server crashes during a small time window after the write happened. Please review _wal_writer_delay_ if setting _synchronous_commit_ to off to control the risk of potential data loss. 
 
 - Make sure that ToroDB's configuration parameters generic.connectionPoolSize and generic.reservedReadPoolSize do not add up to more than _max_connections_. 
 
@@ -176,14 +176,14 @@ Good news is that ToroDB *does not* require a BI Connector. ToroDB, using a RDBM
 
 - You don't require an add-on or a proprietary license to connect to your BI tools. Just point them to ToroDB's relational backend. 
 
-- No need to specify your data's schema. It sounds weird that a NoSQL database requires a schema definition to connect to BI tools. MongoDB requires this, they even have a [tool][6]  to scan your database and "infer" the --current, may change in the future-- “schema” of your data. ToroDB already did automatically infer for you the schema of every document inserted, and mapped the document to a relational structure, so you don't need to perform this extra step. 
+- No need to specify your data's schema. It sounds weird that a NoSQL database requires a schema definition to connect to BI tools. MongoDB requires this, they even have a [tool][7]  to scan your database and "infer" the --current, may change in the future-- “schema” of your data. ToroDB already did automatically infer for you the schema of every document inserted, and mapped the document to a relational structure, so you don't need to perform this extra step. 
 
-- No need to use an intermediary to somehow "transform" from NoSQL to relational. [MongoDB's BI connector is powered by PostgreSQL][7] ^_^ to perform this step. Why not rather use ToroDB, which is PostgreSQL native? :) 
+- No need to use an intermediary to somehow "transform" from NoSQL to relational. [MongoDB's BI connector is powered by PostgreSQL][8] ^_^ to perform this step. Why not rather use ToroDB, which is PostgreSQL native? :) 
 
 
 ### What is ToroDB's license? 
 
-ToroDB is licensed under the GNU Affero General Public License v3 ([AGPLv3][8]). This means that ToroDB is *free software*, and you may freely use it, run it, modify and inspect it, as long as you comply with the terms of the license. As a non authoritative summary, this basically means that: 
+ToroDB is licensed under the GNU Affero General Public License v3 ([AGPLv3][9]). This means that ToroDB is *free software*, and you may freely use it, run it, modify and inspect it, as long as you comply with the terms of the license. As a non authoritative summary, this basically means that: 
 
 - ToroDB is provided free of charge. Just download and use it. 
 - If you make a derived version of ToroDB, or integrate ToroDB with other software, all of it must also be licensed under the AGPLv3 or a compatible license. This implies that users of your software will also have the same rights as ToroDB users, including access to ToroDB's source code. Copyright must also be preserved. 
@@ -195,20 +195,20 @@ If you want to create a derived work or integrate ToroDB or parts of it into pro
 
 ### What is MongoWP and how is it related to ToroDB? 
 
-MongoWP (Mongo Wire Protocol) is a component layer of ToroDB. However, it is being developed independently of ToroDB, and it is available at a [separate Github repository][9]. MongoWP provides an abstraction layer for any Java-based software that would want to behave as a MongoDB server. It implements the MongoDB wire protocol and abstracts mongowp users from it. Just implement mongowp's API and start coding your own MongoDB server! It may also be the basis for other MongoDB-protocol related software such as clients (there's some basic client support in mongowp), proxies, query routers, etc. 
+MongoWP (Mongo Wire Protocol) is a component layer of ToroDB. However, it is being developed independently of ToroDB, and it is available at a [separate Github repository][10]. MongoWP provides an abstraction layer for any Java-based software that would want to behave as a MongoDB server. It implements the MongoDB wire protocol and abstracts mongowp users from it. Just implement mongowp's API and start coding your own MongoDB server! It may also be the basis for other MongoDB-protocol related software such as clients (there's some basic client support in mongowp), proxies, query routers, etc. 
 
-MongoWP is based on [Netty][10], a great asynchronous network I/O framework for the JVM. Netty is based on the event-based architecture, which does allocate a small number of threads for incoming connections, rather than a thread-per-connection, resulting in a really fast request dispatcher. 
+MongoWP is based on [Netty][11], a great asynchronous network I/O framework for the JVM. Netty is based on the event-based architecture, which does allocate a small number of threads for incoming connections, rather than a thread-per-connection, resulting in a really fast request dispatcher. 
 
 
 ### What other open source components does ToroDB use?
 
-- [PostgreSQL][11]. The most advanced open source database.
+- [PostgreSQL][12]. The most advanced open source database.
 
 - Netty, used by MongoWP. The great asynchronous network I/O framework for the JVM.
 
-- [jOOQ][12]. jOOQ generates Java code from your database and lets you build type safe SQL queries through its fluent API.
+- [jOOQ][13]. jOOQ generates Java code from your database and lets you build type safe SQL queries through its fluent API.
 
-- [HikariCP][13]. The fastest Java connection pooler.
+- [HikariCP][14]. The fastest Java connection pooler.
 
 There are also many other Java libraries used by ToroDB like *links* ThreeTen, Guava, Guice, Findbugs, jCommander, Jackson and some others. We also use Travis for CI tests.
 
@@ -217,19 +217,20 @@ ToroDB has the deepest gratitude to all the above projects, that are great compo
 
 ### How can I contribute to ToroDB? 
 
-See [CONTRIBUTING][14] 
+See [CONTRIBUTING][15] 
 
 [1]: https://github.com/torodb/torodb/issues/new
 [2]: https://www.pgcon.org/2013/schedule/events/595.en.html
 [3]: https://github.com/brianfrankcooper/YCSB
 [4]: https://github.com/tmcallaghan/iibench-mongodb
 [5]: https://wiki.postgresql.org/wiki/Tuning_Your_PostgreSQL_Server
-[6]: https://docs.mongodb.org/manual/reference/program/mongodrdl/#bin.mongodrdl
-[7]: https://www.linkedin.com/pulse/mongodb-32-now-powered-postgresql-john-de-goes
-[8]: https://www.gnu.org/licenses/agpl-3.0.html
-[9]: https://github.com/8kdata/mongowp
-[10]: http://netty.io/
-[11]: http://www.postgresql.org/
-[12]: http://www.jooq.org/
-[13]: http://brettwooldridge.github.io/HikariCP/
-[14]: https://github.com/torodb/torodb/blob/master/CONTRIBUTING.md
+[6]: http://www.postgresql.org/docs/9.4/static/runtime-config-wal.html
+[7]: https://docs.mongodb.org/manual/reference/program/mongodrdl/#bin.mongodrdl
+[8]: https://www.linkedin.com/pulse/mongodb-32-now-powered-postgresql-john-de-goes
+[9]: https://www.gnu.org/licenses/agpl-3.0.html
+[10]: https://github.com/8kdata/mongowp
+[11]: http://netty.io/
+[12]: http://www.postgresql.org/
+[13]: http://www.jooq.org/
+[14]: http://brettwooldridge.github.io/HikariCP/
+[15]: https://github.com/torodb/torodb/blob/master/CONTRIBUTING.md
