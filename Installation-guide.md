@@ -225,7 +225,7 @@ ToroDB support PostgreSQL version 9.4 and above. Version 9.5 is recommended. Pos
 * `/backend/postgres/port`: `<integer>` # The port that will be used to connect. Default value is `5432`
 * `/backend/postgres/database`: `<string>` # The database that will be used. Default value is `torod`
 * `/backend/postgres/user`: `<string>` # The user that will be used to connect. Default value is `torodb`
-* `/backend/postgres/toropassFile`: `<string>` # You can specify a file that use [.pgpass](http://www.postgresql.org/docs/current/static/libpq-pgpass.html) syntax: <host>:<port>:<database>:<user>:<password> (may have multiple lines). File permissions must be 0600. Default value is `$HOME/.toropass`
+* `/backend/postgres/toropassFile`: `<string>` # You can specify a file that use [.pgpass](http://www.postgresql.org/docs/current/static/libpq-pgpass.html) syntax: `<host>:<port>:<database>:<user>:<password>` (may have multiple lines). File permissions must be 0600. Default value is `$HOME/.toropass`
 * `/backend/postgres/applicationName`: `<string>` # The application name used by driver to connect. Default value is `toro`. This value is useful to identify which application is using which connection and may be queried --in pg_stat_activity, for instance.
 
 ToroDB connects to the backend database using the specified user and by default the file `$HOME/.toropass` (or the path defined by `/backend/postgres/toropassFile`). The password can also be provided when asked at the prompt if the argument `-W` is passed or no password can be found in current configuration.
