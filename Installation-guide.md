@@ -24,7 +24,7 @@ ToroDB works with PostgreSQL version 9.4 or above. Version 9.5, recently release
 
 ## Install ToroDB binaries
 
-1. Download ToroDB's [latest release][https://github.com/torodb/torodb/releases/latest] and extract the distribution files (YMMV):
+1. Download ToroDB's [latest release](https://github.com/torodb/torodb/releases/latest) and extract the distribution files (YMMV):
 
 ```sh
 curl -O https://github.com/torodb/torodb/releases/download/REPLACE-WITH-LATEST-RELEASE/torodb.tar.bz2
@@ -230,7 +230,7 @@ ToroDB support PostgreSQL version 9.4 and above. Version 9.5 is recommended. Pos
 
 ToroDB connects to the backend database using the specified user and by default the file `$HOME/.toropass` (or the path defined by `/backend/postgres/toropassFile`). The password can also be provided when asked at the prompt if the argument `-W` is passed or no password can be found in current configuration.
 
-While there's no specific PostgreSQL configuration requirement, you are encouraged to review the FAQ question ["How do I optimally configure PostgreSQL for ToroDB?"](FAQ#how-do-i-optimally-configure-postgresql-for-torodb) for further information.
+While there's no specific PostgreSQL configuration requirement, you are encouraged to read this FAQ's question for further information: ["How do I optimally configure PostgreSQL for ToroDB?"](FAQ#how-do-i-optimally-configure-postgresql-for-torodb).
 
 ##### PostgreSQL setup
 
