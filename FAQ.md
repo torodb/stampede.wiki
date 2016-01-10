@@ -34,7 +34,7 @@ Paste the results below, replacing existing contents.
 
 ### Why that name? 
 
-Toro means "bull" in Spanish. ToroDB was founded in Madrid, Spain, by 8Kdata. It is the very first general-purpose database software ever built by a Spanish entity. We are very proud of this fact and wanted to name it after a well-known symbol of Spain, the "toro". And the toro is a fast, solid, strong, but noble animal. Just like ToroDB. 
+Toro means *bull* in Spanish. ToroDB was founded in Madrid, Spain, by [8Kdata](https://8kdata.com). It is the very first general-purpose database software ever built by a Spanish entity. We are very proud of this fact and wanted to name it after a well-known symbol of Spain, the *toro*. And the toro is a fast, solid, strong, but noble animal. Just like ToroDB. 
 
 
 ### How do I use ToroDB? What drivers, GUIs, client programs do I need to use? 
@@ -44,26 +44,26 @@ Since ToroDB natively implements the MongoDB wire protocol and the MongoDB API, 
 
 ### What are the main advantages of ToroDB over MongoDB? 
 
-- Significant disk and I/O savings. Databases are usually I/O-bottlenecked, and ToroDB reduces I/O and disk usage by 30%-70% *before* compression, thanks to the smart use of the document-to-relational mapping algorithms. 
+- **Significant disk and I/O savings**. Databases are usually I/O-bottlenecked, and ToroDB reduces I/O and disk usage by 30%-70% *before* compression, thanks to the smart use of the document-to-relational mapping algorithms. 
 
-- Native SQL layer. All data is stored in relational tables, so you may use pure SQL to perform your complex queries. No connectors, no transformation required, no limited, SQL-ish language provided: pure, advanced SQL for your queries. You could either connect directly to the underlying database or run pure SQL with ToroDB's sql-select command on top of MongoDB's API. 
+- **Native SQL layer**. All data is stored in relational tables, so you may use pure SQL to perform your complex queries. No connectors, no transformation required, no limited, SQL-ish language provided: pure, advanced SQL for your queries. You could either connect directly to the underlying database or run pure SQL with ToroDB's sql-select command on top of MongoDB's API. 
 
-- Efficient non-index (like aggregated) queries. ToroDB automatically partitions your data by "type" --where "type" is the “shape” of your documents. With this information, ToroDB needs to check only the given subset (partitions) of the data that relate to your query, based on the shape (attributes, levels of depth) of the query. This results in queries scanning subsets of your database rather than full scans, which lead to significantly faster (up to orders of magnitude) queries. 
+- **Efficient non-indexed (like aggregated) queries**. ToroDB automatically partitions your data by "type" --where "type" is the “shape” of your documents. With this information, ToroDB needs to check only the given subset (partitions) of the data that relate to your query, based on the shape (attributes, levels of depth) of the query. This results in queries scanning subsets of your database rather than full scans, which lead to significantly faster (up to orders of magnitude) queries. 
 
-- Mix-and-match relational data with your unstructured data. Since data is stored in relational tables in a RDBMS, you may co-locate your pure relational data with the (automatically managed) ToroDB tables. You could then query (with SQL) either datasets, even joining data across them. 
+- **Mix-and-match relational data with your unstructured data**. Since data is stored in relational tables in a RDBMS, you may co-locate your pure relational data with the (automatically managed) ToroDB tables. You could then query (with SQL) either datasets, even joining data across them. 
 
-- Transactions. Since ToroDB uses a RDBMS as a backend, which supports transactions, ToroDB is already using multi-document transactions internally. Some operations use implicit transactions to achieve multi-document atomic operations (like MongoDB's batch operations, which become atomic in ToroDB). Support for explicit, user-initiated transactions will be added in a future release. 
+- **Transactions**. Since ToroDB uses a RDBMS as a backend, which supports transactions, ToroDB is already using multi-document transactions internally. Some operations use implicit transactions to achieve multi-document atomic operations (like MongoDB's batch operations, which become atomic in ToroDB). Support for explicit, user-initiated transactions will be added in a future release. 
 
-- Huge ecosystem of DBA tools. Since data storage is performed by a RDBMS, you may connect to the RDBMS with your favorite DBA tool. The management and operational tools ecosystem for relational databases is significantly larger and richer than the ones available for MongoDB or other NoSQL databases. 
+- **Huge ecosystem of DBA tools**. Since data storage is performed by a RDBMS, you may connect to the RDBMS with your favorite DBA tool. The management and operational tools ecosystem for relational databases is significantly larger and richer than the ones available for MongoDB or other NoSQL databases. 
 
 
 ### I already have MongoDB, what does ToroDB offer to me? 
 
 You could either replace MongoDB by ToroDB, or use ToroDB as a secondary in a MongoDB replica set: 
 
-- ToroDB as a MongoDB replacement. You will enjoy all the advantages explained before, including reduced disk space, faster aggregate queries and pure SQL compatibility. However, as of today, ToroDB does not support replication to other MongoDB or ToroDB nodes, nor sharding. Both features will be present in future releases. You may still use PostgreSQL's fantastic streaming replication to achieve similar goals. 
+- **ToroDB as a MongoDB replacement**. You will enjoy all the advantages explained before, including reduced disk space, faster aggregate queries and pure SQL compatibility. However, as of today, ToroDB does not support replication to other MongoDB or ToroDB nodes, nor sharding. Both features will be present in future releases. You may still use PostgreSQL's fantastic streaming replication to achieve similar goals. 
 
-- ToroDB as your analytics database and SQL connector. ToroDB may act as a secondary in a MongoDB replica set, as it supports replicating from a MongoDB primary (or secondary). This allows you to set up a hidden ToroDB secondary which will replicate all of your MongoDB data without impacting your cluster. Then you will have all your data perfectly structured in relational tables, and you will be able to query it with advanced SQL and use BI tools without modification or intermediate steps. This setup is very valuable to perform analytics and data warehousing on MongoDB data with SQL. 
+- **ToroDB as your analytics database and SQL connector**. ToroDB may act as a secondary in a MongoDB replica set, as it supports replicating from a MongoDB primary (or secondary). This allows you to set up a hidden ToroDB secondary which will replicate all of your MongoDB data without impacting your cluster. Then you will have all your data perfectly structured in relational tables, and you will be able to query it with advanced SQL and use BI tools without modification or intermediate steps. This setup is very valuable to perform analytics and data warehousing on MongoDB data with SQL. 
 
 
 ### I already have a RDBMS, what does ToroDB offer to me? 
@@ -90,11 +90,11 @@ Still, ToroDB uses a little bit of jsonb internally: to represent arrays of scal
 
 ### Do I need to design a table schema to use ToroDB? 
 
-No, you don't. 
+**No, you don't.**
 
-Just use ToroDB as you would use MongoDB. Collections are implicitly created (though you can also create them with the _createCollection_ command), as well as the internal tables that support the document data itself. 
+Just use ToroDB as you would use MongoDB. Collections are implicitly created (though you can also create them with the `createCollection` command), as well as the internal tables that support the document data itself. 
 
-Indeed, some users use ToroDB to normalize their unstructured data. Say that you want to design some relational data but the schema is not very clear at design time or will evolve quickly. Then a good suggestion is to store data as a JSON type in your database (like jsonb in PostgreSQL) for a while. When there's enough data in the database, export the json data and import it via _mongoimport_ into ToroDB. Now look at the generated tables (even better, use the _createPathViews_ ToroDB command and look at the created views) and all your unstructured data will now be normalized and automatically structured for you by ToroDB! :) 
+Indeed, some users use ToroDB to normalize their unstructured data. Say that you want to design some relational data but the schema is not very clear at design time or will evolve quickly. Then a good suggestion is to store data as a JSON type in your database (like jsonb in PostgreSQL) for a while. When there's enough data in the database, export the json data and import it via `mongoimport` into ToroDB. Now look at the generated tables (even better, use the `createPathViews` ToroDB command and look at the created views) and all your unstructured data will now be normalized and automatically structured for you by ToroDB! :) 
 
 
 ### If tables are created automatically, are there any use cases where large number of tables will be created? Will that impact performance? 
@@ -104,7 +104,7 @@ Although not frequent, this may happen. ToroDB will create different tables for 
 
 ### What about ToroDB's performance? 
 
-Contrary to some popular beliefs, RDBMSs are not slow. Indeed, they can be quite fast. It's not hard, for instance, to achieve dozens or hundreds of thousands of tps on RDBMSs like PostgreSQL. The main problem is that benchmarks usually compare apples to oranges. Durability, for instance, is frequently reduced or suppressed in most NoSQL benchmarks, while it significantly impacts performance. The same goes on with replication. Take for instance a typical MongoDB benchmark, add journaling and replication (which you will very likely have turned on in a production environment), and your numbers will drop by an order of magnitude. 
+Contrary to some popular beliefs, RDBMSs are not slow. Indeed, they can be quite fast. It's not hard, for instance, to achieve dozens or [hundreds of thousands of tps on RDBMSs like PostgreSQL](http://obartunov.livejournal.com/181981.html). The main problem is that benchmarks usually compare apples to oranges. Durability, for instance, is frequently reduced or suppressed in most NoSQL benchmarks, while it significantly impacts performance. The same goes on with replication. Take for instance a typical MongoDB benchmark, add journaling and replication (which you will very likely have turned on in a production environment), and your numbers will drop by an order of magnitude (160K tps vs 32K tps, 50% reads + 50% writes: http://obartunov.livejournal.com/181981.html). 
 
 ToroDB is mostly limited in performance by the underlying database backend, and performance is usually on par with MongoDB's when journaling is used. There are certain known issues with the current implementation of the memory back-pressure algorithm that significantly affect performance for certain scenarios (such as mongoimport). This will be fixed for the final v0.40 release. 
 
@@ -120,30 +120,31 @@ Currently, ToroDB supports PostgreSQL as a backend. However, design and code hav
 
 While ToroDB aims for almost 100% MongoDB compatibility, there are some features currently unimplemented. Most notably: sharding, aggregation pipelines (but you may better use SQL queries for significantly better performance and easy-of-use), geo and text functions, and several MongoDB commands. Support for these will be continuously improved in future versions. Current compatibility level is aimed at 3.0. Also ToroDB is currently in the process of adding support for running MongoDB's full test suite on ToroDB, hence verifying compatibility and functionality in the same way as MongoDB does. 
 
+Have a look at [Supported MongoDB commands](Supported-MongoDB-commands) to understand which commands are currently supported, and to what degree. Basic CRUD and administration commands and indexing are supported, which should be enough for a wide range of applications. More support will be added in next versions.
 
-### What ToroDB features are not implemented in MongoDB? 
+
+### What are unique ToroDB features?
 
 There are some features, and more to come, that ToroDB implements but MongoDB lacks, like: 
 
-- Snapshot isolation reads. Every query, every cursor returned in ToroDB provides a consistent view of the database (internally, it uses REPEATABLE READ or higher isolation levels). In MongoDB queries run in read uncommitted mode, which means you may get dirty reads (reads with data that was inserted in the middle of your query, having the same document returned twice, etc). 
+- **Snapshot isolated reads**. Every query, every cursor returned in ToroDB provides a consistent view of the database (internally, it uses REPEATABLE READ or higher isolation levels). In MongoDB queries run in read uncommitted mode, which means you may get dirty reads (reads with data that was inserted in the middle of your query, having the same document returned twice, etc). 
 
-- Transactional batch operations. MongoDB's insert, update and delete messages support batch modes, but none of them are atomic: some of the operations on the documents may fail, while others succeed. On ToroDB every operation works as a single, atomic unit: either it fully works or it rollbacks the operation. Unsurprisingly, ToroDB uses RDBMSs' transactions to achieve this behavior. This happens automatically: there's no need for the user to request atomic support. MongoDB's legacy insert mode with the _ordered_ flag is not currently supported, ToroDB will still do all inserts in one single transaction and will fail all operation if one operation fail. 
+- **Transactional batch operations**. MongoDB's insert, update and delete messages support batch modes, but none of them are atomic: some of the operations on the documents may fail, while others succeed. On ToroDB every operation works as a single, atomic unit: either it fully works or it rollbacks the operation. Unsurprisingly, ToroDB uses RDBMSs' transactions to achieve this behavior. This happens automatically: there's no need for the user to request atomic support. MongoDB's legacy insert mode with the _ordered_ flag is not currently supported, ToroDB will still do all inserts in one single transaction and will fail all operation if one operation fail. 
 
-- Native SQL support. While you can use MongoDB's API for reads and writes, nothing prevents you --and you're indeed encouraged!-- to connect directly to the underlying database and issue read queries in pure SQL. Leverage all the power of SQL for querying your MongoDB data! ToroDB also adds a new command, _sql-select_ (use db.collection.runCommand({..}) to execute it), to issue direct SQL queries to the database via the MongoDB API without requiring a direct connection to the database. 
+- **Native SQL support**. While you can use MongoDB's API for reads and writes, nothing prevents you --and you're indeed encouraged!-- to connect directly to the underlying database and issue read queries in pure SQL. Leverage all the power of SQL for querying your MongoDB data! ToroDB also adds a new command, _sql-select_ (use db.collection.runCommand({..}) to execute it), to issue direct SQL queries to the database via the MongoDB API without requiring a direct connection to the database. 
 
-- No "Enterprise" version. ToroDB is fully open-source. 
+- **No "Enterprise" version**. ToroDB is fully open-source. 
 
-- Use all the SQL tools ecosystem to access your data. There's no need for special connectors or ETLs to have your data accessed from your usual BI, reporting or data visualization tools that you have in the SQL world. Just direct them to the underlying RDBMS database and you're good to go. 
+- **Use all the SQL tools ecosystem to access your data**. There's no need for special connectors or ETLs to have your data accessed from your usual BI, reporting or data visualization tools that you have in the SQL world. Just direct them to the underlying RDBMS database and you're good to go. 
 
-- No "sampling" is required to estimate what data is in your database. Most MongoDB data exploration/visualization tools (including MongoDB's proprietary Compass tool) need to sample the database to find out which data is in it. Of course, this means the results are, at best, approximate. ToroDB knows exactly at any time (looking at the _structure_ and  _root_ tables: see [link](How-ToroDB-stores-json-documents-internally)) how many and of which type documents are. 
+- **No "sampling" is required to estimate what data is in your database**. Most MongoDB data exploration/visualization tools (including MongoDB's proprietary Compass tool) need to sample the database to find out which data is in it. Of course, this means the results are, at best, approximate. ToroDB knows exactly at any time (looking at the [_structure_ and  _root_ tables](How-ToroDB-stores-json-documents-internally)) how many and of which type documents are. 
 
-
-- 32 bit support. MongoDB is severely limited in 32 bits (2GB maximum database size, no Wired Tiger support) and it's officially deprecated since 3.2. ToroDB is perfectly supported in 32 bits and will also run well in low-memory environments. 
+- **32 bit support**. MongoDB is severely limited in 32 bits (2GB maximum database size, no Wired Tiger support) and it's officially deprecated since 3.2. ToroDB is perfectly supported in 32 bits and will also run well in low-memory environments. 
 
 
 ### How does ToroDB map databases, collections and data to the relational database? 
 
-A MongoDB database will be mapped to a relational database. A collection will be mapped to a schema, with some metadata tables and one or more data tables. Data is mapped into tables following ToroDB's mapping algorithm (see [this link](How-ToroDB-stores-json-documents-internally) to understand how this is performed). Currently, ToroDB supports only one given database, but this will be changed in the future. 
+A MongoDB database will be mapped to a relational database. A collection will be mapped to a schema, with some metadata tables and one or more data tables. Data is mapped into tables following [ToroDB's mapping algorithm](How-ToroDB-stores-json-documents-internally). Currently, ToroDB supports only one given database, but this will be changed in the future. 
 
 
 ### How do I optimally configure PostgreSQL for ToroDB? 
@@ -176,7 +177,7 @@ Good news is that ToroDB *does not* require a BI Connector. ToroDB, using a RDBM
 
 - You don't require an add-on or a proprietary license to connect to your BI tools. Just point them to ToroDB's relational backend. 
 
-- No need to specify your data's schema. It sounds weird that a NoSQL database requires a schema definition to connect to BI tools. MongoDB requires this, they even have a [tool][7]  to scan your database and "infer" the --current, may change in the future-- “schema” of your data. ToroDB already did automatically infer for you the schema of every document inserted, and mapped the document to a relational structure, so you don't need to perform this extra step. 
+- No need to specify your data's schema. It sounds weird that a NoSQL database requires a schema definition to connect to BI tools. MongoDB requires this, it even has a [tool][7] to scan your database and "infer" the --current, may change in the future-- “schema” of your data. ToroDB automatically inferred the schema of every document inserted for you, and mapped the document to a relational structure, so you don't need to perform this extra step. 
 
 - No need to use an intermediary to somehow "transform" from NoSQL to relational. [MongoDB's BI connector is powered by PostgreSQL][8] ^_^ to perform this step. Why not rather use ToroDB, which is PostgreSQL native? :) 
 
@@ -204,13 +205,13 @@ MongoWP is based on [Netty][11], a great asynchronous network I/O framework for 
 
 - [PostgreSQL][12]. The most advanced open source database.
 
-- Netty, used by MongoWP. The great asynchronous network I/O framework for the JVM.
+- [Netty][11], used by MongoWP. The great asynchronous network I/O framework for the JVM.
 
 - [jOOQ][13]. jOOQ generates Java code from your database and lets you build type safe SQL queries through its fluent API.
 
 - [HikariCP][14]. The fastest Java connection pooler.
 
-There are also many other Java libraries used by ToroDB like *links* ThreeTen, Guava, Guice, Findbugs, jCommander, Jackson and some others. We also use Travis for CI tests.
+There are also many other Java libraries used by ToroDB like [ThreeTen](http://www.threeten.org/), [Guava](https://github.com/google/guava), [Guice](https://github.com/google/guice), [Findbugs](http://findbugs.sourceforge.net/), [jCommander](http://jcommander.org/), [Jackson](http://wiki.fasterxml.com/JacksonHome) and some others. We also use [Travis](https://travis-ci.org/) for CI tests.
 
 ToroDB has the deepest gratitude to all the above projects, that are great components, and every other bit of open source that directly or indirectly helps building or running ToroDB.
 

@@ -2,183 +2,51 @@
 
 This guide provides information and instructions for installing and running ToroDB with multiple configurations. This guide assumes knowledge of Linux/Unix system administration, database management systems, database administration, and structured query language (SQL).
 
-## Requisites
+## Pre-requisites
 
-ToroDB is a Java application and requires Java Virtual Machine 7 or 8 to run (we suggest using Oracle JRE 8). To check installed Java Virtual Machine use following command:
+### Java
+
+ToroDB is a Java application and requires a Java Virtual Machine 7 (or above) to run. It has been mainly tested, and its recommended, to run it with Oracle JRE 8. Check your Java version with the following command:
 
 ```sh
 java -version
 ```
 
-### Protocols
-
-As of now ToroDB only support MongoDB protocol.
-
 #### MongoDB
 
-At the moment ToroDB only support MongoDB protocol for MongoDB version 3.0. To install correct version of MongoDB please refer to [this guide](Install-MongoDB.md).
-
-### Backends
-
-ToroDB uses by default PostgreSQL as a backend. We are planning to add more backends and, hopefully, Greenplum will be shortly the secondary option.
+ToroDB does not require a Mongo server, unless you want to run ToroDB as a secondary node, replicating from a MongoDB replicaset.
+Currently, ToroDB only supports MongoDB's protocol for MongoDB version 3.0. Please refer to [this guide](Install-MongoDB) for instructions on installing MongoDB.
 
 #### PostgreSQL
 
-ToroDB works with PostgreSQL version 9.4 or above. Please refer to [this guide](Install-PostgreSQL.md) for instruction on how to install correct version of PostgreSQL.
+ToroDB works with PostgreSQL version 9.4 or above. Version 9.5, recently released, is recommended. Please refer to [this guide](Install-PostgreSQL) for instructions on how to install PostgreSQL.
 
-## Install ToroDB binaries on the host
 
-1. Download or copy the distribution file to the machine that will host ToroDB.
+## Install ToroDB binaries
 
-```sh
-wget "https://github.com/torodb/torodb/releases/download/v0.40-alpha1/torodb.tar.bz2" -O torodb.tar.bz2
-```
-
-2. Extract the distribution files:
+1. Download ToroDB's [latest release][https://github.com/torodb/torodb/releases/latest] and extract the distribution files (YMMV):
 
 ```sh
-tar xjvf torodb.tar.bz2
+curl -O https://github.com/torodb/torodb/releases/download/REPLACE-WITH-LATEST-RELEASE/torodb.tar.bz2
+tar xjf torodb.tar.bz2
 ```
 
-In this guide we refer to the path where files are extracted with the environment variable `$TOROHOME`.
-
-## About ToroDB installation
+You may install it under `/opt` or any other system directory if you have administrator rights. In the remaining of this guide, we will refer to this directory as `$TOROHOME`.
 
 This is the structure that will be created under folder `$TOROHOME`:
 
 * `bin` — This directory contains the ToroDB scripts to run the server.
 * `repo` — This directory contains the ToroDB Java libraries.
 
-## ToroDB Configuration
-
-ToroDB configuration is structured in a tree. Thanks to that the YAML and XML format are perfect to define ToroDB configuration. The ToroDB configuration tree is split into three principal sections:
-
-* generic: this section is independent from other sections or affect across all of them.
-* protocol: this section define how clients connects to ToroDB
-* backend: this section define how ToroDB connect to the backend server.
-
-To indicate a specific section or parameter we use the Json Pointer standard notation ([http://tools.ietf.org/html/draft-ietf-appsawg-json-pointer-03]). In brief this notation uses slash characters `/` to split path nodes and to identify the root node (with the first `/`). For example to identify the logLevel parameter in the generic section the Json Pointer would be: `/generic/logLevel`
-
-The same notation followed by an equal character `=` and a value in YAML format is used to define a configuration parameter from the command line using the `-p` option:
-
-```sh
-$TOROHOME/bin/torodb -p /generic/logLevel=WARNING
-```
-
-is the same that (due to YAML value notation):
-
-```sh
-$TOROHOME/bin/torodb -p '/generic/logLevel="WARNING"'
-```
-
-### Generic configuration `/generic`
-
-#### Logging
-
-ToroDB is written in Java so this configuration will be familiar to those familiar with Java logging. Here is the list of parameters that configure logging:
-
-* `/generic/logLevel`: `[NONE|INFO|ERROR|WARNING|DEBUG|TRACE]` # Specify the level of the messages to show in the logs.
-* `/generic/logFile`: `<string>` # Specify the path of the file where logs will be written. The file is a simple
-* `/generic/logPackages/<string>`: `[NONE|INFO|ERROR|WARNING|DEBUG|TRACE]` # Specify the level of the messages for a determined Java package (for example com.torodb) to show in the logs.
-* `/generic/logbackFile`: `<string>` # Specify the path for the logback file used to configure the logging. Overwrite other logging configurations. See below.
-
-ToroDB use the [logback library][1] to handle logging of messages. The log levels used for `/generic/logLevel` and `/generic/logPackages` are listed below ordered by level from lower to higher:
-
-* `NONE`: no logging at all will be output in the logs.
-* `INFO`: only information messages will be output in the logs.
-* `ERROR`: error messages and lower level messages will be output in the logs.
-* `WARNING`: warning messages and lower level messages will be output in the logs.
-* `DEBUG`: debug messages and lower level messages will be output in the logs.
-* `TRACE`: trace messages and lower level messages will be output in the logs.
-
-#### Connection pool configuration
-
-This section permit to define the connection pool parameters used by backend:
-
-* `/generic/connectionPoolSize`: `<integer>` # Maximum number of connections to establish to the database. It must be higher or equal than 3
-* `/generic/reservedReadPoolSize`: `<integer>` # Reserved connections that will be reserved to store global cursors. It must be lower than total connections minus 2
-
-ToroDB connect to the backend using three types of connections (this is why the minimum required for `/generic/connectionPoolSize` parameter is 3):
-
-* Management connections: this type of connections is responsible of manage collections of documents metadata and to affect the structure of the database permitting creation of new namespaces, tables, indexes and views.
-* Write connections: this type of connections are used to write data to the database (that are INSERT, UPDATE and DELETE SQL commands for a RDBMs backend)
-* Read connections: this type of connections are used to read data from the database (that are SELECT SQL commands for a RDBMs backend)
-
-A cursor used in Mongo protocol maintain a connection open to the database until the client directly close it or until a timeout is reached. So is important to configure `/generic/reservedReadPoolSize` so that the required number or concurrent open cursors can be achieved.
-
-### Protocol configuration `/protocol`
-
-ToroDB actually only support Mongo protocol.
-
-#### Mongo protocol `/protocol/mongo`
-
-Specifying this section activate the mongo protocol so that mongo clients can connect to ToroDB.
-
-##### Net `/protocol/mongo/net`
-
-This section permit to define the entry point for mongo clients:
-
-* `/protocol/mongo/net/bindIp`: `<string>` # The host or IP associate to the interface where clients will connect to. Use * to specify any interface. Default value is localhost
-* `/protocol/mongo/net/port`: `<integer>` # The port where the clients will connect to. Default value is 27018
-
-##### Replication `/protocol/mongo/replication`
-
-Below there are the parameters that can be specified to define how ToroDB participate in one or more mongo Replica Set. In default configuration there is no replication configured.
-
-* `/protocol/mongo/replication/<index>/replSetName`: `<string>` # The name of the MongoDB Replica Set where this instance will attach. Default value is `rs1`.
-* `/protocol/mongo/replication/<index>/role`: `[HIDDEN_SLAVE]` # The role that this instance will assume in the replica set. Default value is `HIDDEN_SLAVE`
-* `/protocol/mongo/replication/<index>/syncSource`: `<string>` # The host and port (<host>:<port>) of the node from ToroDB has to replicate. If this node must run as primary, this paramenter must not be defined.
-
-Actually ToroDB can be connected to a unique mongo Replica Set as an hidden slave (`HIDDEN_SLAVE`). This mean that the ToroDB instance will not participate in voting and can not be elected as master.
-
-Please refer to [this guide](Setting-up-ToroDB-as-hidden-slave-of-a-MongoDB-Replica-Set.md) to setup ToroDB as a hidden slave of a Mongo Replica Set.
-
-### Backend configuration `/backend`
-
-It is possible to chose between one of the provided backends. Actually ToroDB provide PostgreSQL as the default backend. Shortly the Greenplum backend will be available as an alternative.
-
-#### Postgres configuration `/backend/postgres`
-
-ToroDB support PostgreSQL version 9.4 and above has a backend and is the default option. Those are the configuration parameters for PostgreSQL:
-
-* `/backend/postgres/host`: `<string>` # The host or ip that will be used to connect. Default value is localhost
-* `/backend/postgres/port`: `<integer>` # The port that will be used to connect. Default value is 5432
-* `/backend/postgres/database`: `<string>` # The database that will be used. Default value is torod
-* `/backend/postgres/user`: `<string>` # The user that will be used to connect. Default value is torodb
-* `/backend/postgres/toropassFile`: `<string>` # You can specify a file that use .pgpass syntax: <host>:<port>:<database>:<user>:<password> (can have multiple lines). Default value is $HOME/.toropass
-* `/backend/postgres/applicationName`: `<string>` # The application name used by driver to connect. Default value is toro
-
-ToroDB connect to the backend database using specified user and by default the file `$HOME/.toropass` (or the path defined by `/backend/postgres/toropassFile`) that store the password in .pgpass like style. The password can also be provided when asked at the prompt if the argument `-W` is issued or no password can be found in current configuration.
-
-##### PostgreSQL setup
-
-Before running ToroDB with PostgreSQL as backend it is necessary to configure the user that will be responsible to create namespaces, required data types, tables, views and indexes.
-
-Create user torodb (or the one defined by `/backend/postgres/user`):
-
-```sh
-psql -c "CREATE USER torodb WITH  SUPERUSER PASSWORD '<your-password>'"
-```
-
-Create the database torod (or the one defined by `/backend/postgres/database`):
-
-```sh
-psql -c "CREATE DATABASE torod OWNER torodb"
-```
-
-#### Greenplum configuration `/backend/greenplum`
-
-As of now Greenplum as ToroDB backend is not supported yet. Hopefully support for this backend will be added shortly. The configuration section is actually a stub copy of the `/backend/postgres` section. If you try this configuration ToroDB will throw an exception wining this is not supported yet. Please be patient! :)
-
 ## Running ToroDB
 
-The script `$TOROHOME/bin/torodb` permit to run ToroDB. ToroDB can be configured by a configuration file written in YAML or XML formats by passing argument `-c` and `-x` respectively to the script `$TOROHOME/bin/torodb`. It is also possible to print the current ToroDB configuration in YAML or XML format using the arguments `-l` an `-lx` respectively. For example to generate default YAML configuration file:
+Run the script `$TOROHOME/bin/torodb` (or torodb.bat if you are on Windows) to launch ToroDB. ToroDB may use a configuration file written in YAML or XML formats (command line arguments `-c` or `-x`, respectively). It is also possible to print a default ToroDB configuration in YAML or XML format using the arguments `-l` or `-lx`, respectively. For example, to generate a default YAML configuration file do:
 
 ```sh
 $TOROHOME/bin/torodb -l > torodb.yml
 ```
 
-You can then edit and use it:
+You can then edit and launch ToroDB with this configuration file:
 
 ```sh
 $TOROHOME/bin/torodb -c torodb.yml
@@ -243,19 +111,7 @@ And this is the same configuration file in XML format:
 </config>
 ```
 
-You can overwrite any configuration parameter using command line option `-p` followed by a Json Pointer, an equals character `=` and a value in YAML format. For example to specify a log file you can write:
-
-```sh
-$TOROHOME/bin/torodb -c /generic/logFile=torodb.log
-```
-
-You can overwrite multiple parameters repeating option `-p`:
-
-```sh
-$TOROHOME/bin/torodb -c /generic/logFile=torodb.log -c /generic/logLevel=WARNING
-```
-
-To get general help pass `--help` argument:
+To get general help use `--help` argument:
 
 ```sh
 $TOROHOME/bin/torodb --help
@@ -267,4 +123,127 @@ Use `--help-param` to get help on all available parameters of the configuration 
 $TOROHOME/bin/torodb --help-param
 ```
 
-[1]: http://logback.qos.ch/
+
+## ToroDB's configuration
+
+ToroDB's configuration is just a hierarchical key-value document, in other words, a tree. As already explained, it supports both YAML and XML file formats. Configuration is split into three main sections:
+
+* generic: this section is independent from other sections or affect all of them
+* protocol: this section define how clients connects to ToroDB
+* backend: this section define how ToroDB connect to the backend server
+
+To refer to a specific section or parameter we use the [Json Pointer standard notation](http://tools.ietf.org/html/draft-ietf-appsawg-json-pointer-03). In brief, just use a slash `/` to identify the path from the root configuration object to the desired node. For example, to identify the logLevel parameter in the generic section, the path would be: `/generic/logLevel`. Use this notation followed by the equal character `=` and a value to override any configuration value via the command line, using the `-p` option:
+
+```sh
+$TOROHOME/bin/torodb -p /generic/logLevel=WARNING
+```
+
+You can overwrite multiple parameters repeating option `-p`:
+
+```sh
+$TOROHOME/bin/torodb -p /generic/logFile=torodb.log -p /generic/logLevel=WARNING
+```
+
+You may use single quotes around the path and value if you need to specify a (double) quoted value:
+
+```sh
+$TOROHOME/bin/torodb -p '/generic/logLevel="WARNING"'
+```
+
+
+### Generic configuration `/generic`
+
+#### Logging
+
+ToroDB is written in Java, so its configuration will be familiar to those used to work with Java logging. Here is the list of parameters that may be configured:
+
+* `/generic/logLevel`: `[NONE|INFO|ERROR|WARNING|DEBUG|TRACE]` # Specify the general log level for log messages
+* `/generic/logFile`: `<string>` # Specify the path of the file where logs will be written to
+* `/generic/logPackages/<string>`: `[NONE|INFO|ERROR|WARNING|DEBUG|TRACE]` # Specify the log level for a determined Java package (for example com.torodb)
+* `/generic/logbackFile`: `<string>` # Specify the path for the logback file used to configure the logging. This will override other logging configurations. See below.
+
+ToroDB uses [logback library](http://logback.qos.ch/) to handle logging. The log levels used for `/generic/logLevel` and `/generic/logPackages` are listed below, ordered from lower to higher:
+
+* `NONE`: no logging at all
+* `INFO`: only information messages
+* `ERROR`: error messages and lower level messages
+* `WARNING`: warning messages and lower level messages
+* `DEBUG`: debug messages and lower level messages
+* `TRACE`: trace messages and lower level messages
+
+#### Connection pool configuration
+
+ToroDB uses a connection pool, used by the backend to get connections. It can be configured by setting:
+
+* `/generic/connectionPoolSize`: `<integer>` # Maximum number of connections to the database. It must be higher or equal than 3
+* `/generic/reservedReadPoolSize`: `<integer>` # Reserved connections that will be reserved to store global (read) cursors. It must be lower than total connections minus 2
+
+ToroDB connects to the backend using three types of connections (this is why the minimum required for `/generic/connectionPoolSize` parameter is 3):
+
+* Management connections: used to manage metadata and DDL commands of the database (automatically performed by ToroDB) 
+* Write connections: this type of connections are used to write data to the database (INSERT, UPDATE and DELETE)
+* Read connections: perform reads from the database (SELECT)
+
+A cursor in MongoDB's protocol maintains a connection open to the database until the client directly close it or until a timeout is reached. While ToroDB closes cursors when queries are finished, it is important to configure `/generic/reservedReadPoolSize` so that the required number or concurrent open cursors can be achieved. Make sure this number is also lower than your database maximum number of connections.
+
+
+### Protocol configuration `/protocol`
+
+As a client (frontend) interface, ToroDB currently supports the MongoDB protocol.
+
+#### Mongo protocol `/protocol/mongo`
+
+Use the configuration on this section to activate the MongoDB protocol listener.
+
+##### Net `/protocol/mongo/net`
+
+* `/protocol/mongo/net/bindIp`: `<string>` # The host or IP associated to the interface where clients will connect to. Use `*` to specify any interface. Default value is `localhost`
+* `/protocol/mongo/net/port`: `<integer>` # The port where the clients will connect to. Default value is `27018`
+
+##### Replication `/protocol/mongo/replication`
+
+Only use if you want ToroDB to be a read-only replica of a MongoDB replicaset. It is not active by default.
+
+* `/protocol/mongo/replication/<index>/replSetName`: `<string>` # The name of the MongoDB Replica Set that this ToroDB instance will join. Default value is `rs1`.
+* `/protocol/mongo/replication/<index>/role`: `[HIDDEN_SLAVE]` # The role that this instance will assume in the replica set. Default value (and only supported value so far) is `HIDDEN_SLAVE`
+* `/protocol/mongo/replication/<index>/syncSource`: `<string>` # The host and port (<host>:<port>) of the node from ToroDB has to replicate. If this node must run as primary, this paramenter must not be defined.
+
+Actually ToroDB can be connected to a unique mongo Replica Set as a hidden slave (`HIDDEN_SLAVE`). This means that the ToroDB instance will not participate in voting and can not be elected as master. However, both behaviors will be implemented in future releases.
+
+Please refer to [this guide](Setting-up-ToroDB-as-hidden-slave-of-a-MongoDB-Replica-Set.md) to setup ToroDB as a hidden slave of a Mongo Replica Set.
+
+
+### Backend configuration `/backend`
+
+ToroDB currently supports PostgreSQL as a backend. There may be other supported backends in the future.
+
+#### Postgres configuration `/backend/postgres`
+
+ToroDB support PostgreSQL version 9.4 and above. Version 9.5 is recommended. Postgres configuration options:
+
+* `/backend/postgres/host`: `<string>` # The host or ip that will be used to connect. Default value is `localhost`
+* `/backend/postgres/port`: `<integer>` # The port that will be used to connect. Default value is `5432`
+* `/backend/postgres/database`: `<string>` # The database that will be used. Default value is `torod`
+* `/backend/postgres/user`: `<string>` # The user that will be used to connect. Default value is `torodb`
+* `/backend/postgres/toropassFile`: `<string>` # You can specify a file that use [.pgpass](http://www.postgresql.org/docs/current/static/libpq-pgpass.html) syntax: <host>:<port>:<database>:<user>:<password> (may have multiple lines). File permissions must be 0600. Default value is `$HOME/.toropass`
+* `/backend/postgres/applicationName`: `<string>` # The application name used by driver to connect. Default value is `toro`. This value is useful to identify which application is using which connection and may be queried --in pg_stat_activity, for instance.
+
+ToroDB connects to the backend database using the specified user and by default the file `$HOME/.toropass` (or the path defined by `/backend/postgres/toropassFile`). The password can also be provided when asked at the prompt if the argument `-W` is passed or no password can be found in current configuration.
+
+While there's no specific PostgreSQL configuration requirement, you are encouraged to review the FAQ question ["How do I optimally configure PostgreSQL for ToroDB?"](FAQ#how-do-i-optimally-configure-postgresql-for-torodb) for further information.
+
+##### PostgreSQL setup
+
+Before running ToroDB with PostgreSQL as backend, it is necessary to configure the user that will be responsible to create namespaces, required data types, tables, views and indexes.
+
+Create user torodb (or the one defined by `/backend/postgres/user`):
+
+```sh
+psql -c "CREATE USER torodb WITH SUPERUSER PASSWORD '<your-password>'"
+```
+
+Create the database torod (or the one defined by `/backend/postgres/database`):
+
+```sh
+psql -c "CREATE DATABASE torod OWNER torodb"
+```
